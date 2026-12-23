@@ -3,7 +3,7 @@
     "sap-datasphere": {
       "command": "uvx",
       "args": [
-        "sap-datasphere-mcp==2.0.3"
+        "sap-datasphere-mcp==2.0.4"
       ],
       "env": {
         "DATASPHERE_BASE_URL": "${user_config.base_url}",

@@ -19,7 +19,7 @@ Nothing. The plugin and the server send no usage data, credentials or business d
 - Claude Code stores the client secret in its credential store and the other connection values in its settings file, until you remove the plugin's configuration. If you add the server to the Claude desktop app yourself, all four values are in plain text in its configuration file.
 - The server keeps its cache and usage counters in memory. They are gone when it stops.
 - The server writes log messages, which Claude Code may keep on your computer.
-- If you ask a database-user tool to write new credentials to a file, that file stays where you put it.
+- If you create a database user or reset its password, the new password is part of the tool result. Claude receives it, and it stays in the conversation.
 
 ## Your choices
 

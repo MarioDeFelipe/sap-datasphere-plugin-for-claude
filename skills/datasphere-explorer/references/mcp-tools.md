@@ -1,6 +1,6 @@
 # MCP Tools
 
-The plugin's server, `sap-datasphere-mcp` 2.0.3, offers these 39 tools. Parameters marked `*` are required.
+The plugin's server, `sap-datasphere-mcp` 2.0.4, offers these 39 tools. Parameters marked `*` are required.
 
 The server reads what a tenant exposes for consumption. Objects that are not exposed, such as Data Flows, Replication Flows and unexposed views, do not appear. Some tenants do not serve every endpoint (`list_connections` and `browse_marketplace` are common gaps): if a tool fails or returns HTML, say so and use another route. Never fill the gap with invented results.
 
@@ -64,6 +64,8 @@ All are read-only. `smart_query` and `execute_query` take SQL SELECT statements,
 ## Tools that change the tenant
 
 Confirm with the user before calling any of these, and never set `force` on `delete_database_user` until they have confirmed. The database-user tools, including `list_database_users`, need the SAP Datasphere CLI installed and signed in on the same computer.
+
+Creating a user or resetting a password returns the new password in the tool result. Tell the user before you call either tool, do not repeat the password in your answer, and advise them to store it safely.
 
 - `run_task_chain`: `space_id`*, `object_id`*
 - `create_database_user`: `space_id`*, `database_user_id`*, `user_definition`*, `output_file`

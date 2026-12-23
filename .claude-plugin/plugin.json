@@ -1,7 +1,7 @@
 {
   "name": "datasphere",
   "displayName": "SAP Datasphere Plugin for Claude",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Work with SAP Datasphere from Claude: 18 skills for modeling, data flows, BW Bridge migration, security, catalog governance and troubleshooting, plus a local MCP server with 39 tools to explore spaces, read metadata and run read-only queries on your own tenant. Independent project, not affiliated with SAP.",
   "author": {
     "name": "Mario De Felipe",

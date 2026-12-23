@@ -61,7 +61,7 @@ The app does not ask for the plugin's connection values, so add the server yours
   "mcpServers": {
     "sap-datasphere": {
       "command": "uvx",
-      "args": ["sap-datasphere-mcp==2.0.3"],
+      "args": ["sap-datasphere-mcp==2.0.4"],
       "env": {
         "DATASPHERE_BASE_URL": "https://mytenant.eu20.hcs.cloud.sap",
         "DATASPHERE_TOKEN_URL": "https://mytenant.authentication.eu20.hana.ondemand.com/oauth/token",
@@ -152,7 +152,7 @@ Listing or changing database users also needs the [SAP Datasphere CLI](https://w
 
 ## MCP server
 
-The plugin runs [`sap-datasphere-mcp`](https://pypi.org/project/sap-datasphere-mcp/) 2.0.3 ([source](https://github.com/MarioDeFelipe/sap-datasphere-mcp)). Its 39 tools cover:
+The plugin runs [`sap-datasphere-mcp`](https://pypi.org/project/sap-datasphere-mcp/) 2.0.4 ([source](https://github.com/MarioDeFelipe/sap-datasphere-mcp)). Its 39 tools cover:
 
 - **Discovery**: spaces, assets, catalog search, columns
 - **Metadata**: table structure, Analytic Models, input parameters
@@ -172,7 +172,7 @@ The full list, with parameters, is in [`mcp-tools.md`](skills/datasphere-explore
 - **What it connects to**: the tenant URL and token URL you enter, and PyPI, to download the server and its Python dependencies. The author receives no data.
 - **What Claude sees**: whatever the tools return, including rows from queries. Claude processes it under your own Claude plan.
 - **Credentials**: Claude Code keeps the client secret in its credential store and the other three values in its settings file. With the desktop setup, all of them are in the config file you edit.
-- **What it can change**: five tools change the tenant (listed under Changes above). Keep Claude's permission prompts on for them. The database-user tools act with the sign-in of the SAP Datasphere CLI, not the OAuth client, so leave the CLI signed out if you don't need them.
+- **What it can change**: five tools change the tenant (listed under Changes above). The server labels them, so Claude can tell them apart from the 34 that only read. Keep Claude's permission prompts on for them. The database-user tools act with the sign-in of the SAP Datasphere CLI, not the OAuth client, so leave the CLI signed out if you don't need them. Creating a user or resetting a password shows the new password in the conversation.
 - **Queries**: SQL tools accept SELECT statements only.
 - **Masking**: the server can mask sensitive columns, but this is off by default. See the [server documentation](https://github.com/MarioDeFelipe/sap-datasphere-mcp#readme).
 
