@@ -915,33 +915,12 @@ VERDICT: PRODUCTION READY ✓
 
 ## Using MCP Tools for Data Product Management
 
-### browse_marketplace
-Discover and analyze market opportunities:
-```
-browse_marketplace(category="Sales", sort_by="rating", limit=20)
-```
-Returns: Top products in category, enabling you to understand competitive positioning
+- **Look at the marketplace**: `browse_marketplace(category="Sales", search_term="retail")`. Some tenants do not serve this through the API; if it fails, use the Data Marketplace app
+- **Find related assets**: `search_catalog(query="customer")`
+- **Read an asset's metadata**: `get_asset_details(space_id="SALES_ANALYTICS", asset_id="RETAIL_SALES_V")`
+- **Check the space**: `get_space_info(space_id="SALES_ANALYTICS")`
 
-### search_catalog
-Find related data products and dependencies:
-```
-search_catalog(keyword="customer", consumer_type="public")
-```
-Returns: All products matching search, helping identify ecosystem opportunities
-
-### get_asset_details
-Retrieve complete product metadata:
-```
-get_asset_details(asset_id="retail_sales_transactions_001")
-```
-Returns: Full product definition, schemas, lineage, security policies
-
-### get_space_info
-Understand data space structure and capacity:
-```
-get_space_info(space_name="sales_analytics")
-```
-Returns: Space configuration, objects, sizing, security posture
+Full tool list with parameters: `../datasphere-explorer/references/mcp-tools.md`.
 
 ## Data Product Publishing Workflow
 
@@ -974,3 +953,13 @@ Returns: Space configuration, objects, sizing, security posture
 ## What's New (2026.05)
 
 - **Optimized Data Product Uninstallation**: Uninstalling data products is now significantly faster. All related artifacts — including replication flows — are automatically removed during uninstallation. Previously, orphaned replication flows could remain after uninstalling a data product, requiring manual cleanup.
+
+## What's New (July 2026 — Data Products in the Unified BDC Catalog)
+
+Alongside the Data Sharing Cockpit (this skill's core flow), data products now also live in the **unified BDC catalog** (KBA 3764043). Key differences to explain to users:
+
+- **Lifecycle**: catalog data products start **inactive**. They become **active** when Intelligent Content is installed or Data Packages are activated in the BDC cockpit — only then can they be shared or installed.
+- **Two consumption paths**: from the **central view** (BDC cockpit), share active products to other systems; from a **formation-based view**, install active products **into a space** of that formation's Datasphere system.
+- **Sharing targets** (per KBA 3764043, 29.07.2026 — verify current list in the KBA): SAP Customer Data Platform, SAP HANA Cloud, SAP Datasphere data composer, SAP Databricks, SAP Snowflake, SAP Business Data Cloud Connect.
+- **Positioning**: the Data Sharing Cockpit remains the marketplace/listing flow for curated products with licensing and access control; the BDC catalog handles formation-scoped distribution of SAP-delivered and system data products. When a user says "publish a data product", clarify which of the two they mean.
+- See `../datasphere-catalog-steward/references/catalog-views-and-formations.md` for the views/formations model.

@@ -117,7 +117,7 @@ Causes:
 4. Extraction frequency too low (monthly vs daily requirements)
 
 Diagnosis:
-- Check delta queue: test_connection(check_delta_queue=True)
+- Check the delta queue in the source system: transaction ODQMON
 - Check queue retention: 3-8 days typical
 - Check extraction frequency: Current vs required
 - Calculate gap: Days since last successful delta
@@ -158,8 +158,8 @@ Causes:
 4. Column metadata out of sync
 
 Diagnosis:
-- Compare source schema: get_table_schema("C_CUSTOMER", "S4H_PROD")
-- Check target schema: get_table_schema("CUSTOMER_MASTER", "DATASPHERE")
+- Compare source schema: open C_CUSTOMER in the source system
+- Check target schema: get_table_schema(space_id="SALES", table_name="CUSTOMER_MASTER")
 - Verify flow mappings: Data Integration → Flow → Mappings
 - Check S/4HANA version: Recent patch introduced changes?
 
@@ -203,7 +203,7 @@ Diagnosis:
 - Verify data exists: SELECT COUNT(*) FROM C_CUSTOMER
 - Check filter: Is WHERE clause in extraction correct?
 - Verify mapping: Table name, schema, connection
-- Test connection directly: test_connection(check_objects=True)
+- Test the source connection: Connections app > Validate
 
 Solutions:
 1. If valid (expected): Status = WARNING, continue monitoring
@@ -675,7 +675,7 @@ Causes:
 4. Case sensitivity issue (AMOUNT vs Amount)
 
 Diagnosis:
-- Check table schema: get_table_schema('C_CUSTOMER')
+- Check table schema: get_table_schema(space_id="SALES", table_name="C_CUSTOMER")
 - Verify column in source: SELECT REVENUE_AMOUNT FROM C_CUSTOMER LIMIT 1
 - Check flow mappings
 

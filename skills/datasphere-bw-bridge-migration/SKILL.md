@@ -1289,15 +1289,11 @@ Lessons Learned (Post-Cutover):
 
 ## MCP Tool References
 
-This skill integrates with these Claude MCP tools:
+- **`search_catalog(query="SALES")`** and **`search_tables(search_term="SALES")`**: find migrated objects by keyword
+- **`get_space_assets(space_id="BW_BRIDGE")`**: list the exposed assets of a space
+- **`get_object_definition(space_id="BW_BRIDGE", object_id="SALES_V")`**: columns, keys and labels of an exposed object
+- **`get_task_history(space_id="BW_BRIDGE", object_id="TC_SALES")`** and **`get_task_log(space_id="BW_BRIDGE", log_id=...)`**: Task Chain runs and failures
 
-- **search_repository**: Find BW objects, transformations, and Task Chains by keyword
-- **get_object_definition**: Retrieve complete object metadata, field definitions, and properties
-- **list_repository_objects**: Browse all objects in a space, filter by type, see creation dates
-- **get_task_status**: Check Task Chain execution progress, view logs, identify failures
+The tools see objects exposed for consumption in Datasphere. They do not list InfoCubes, ADSOs or Process Chains in the BW system; take that inventory from BW.
 
-**Example Usage:**
-
-```
-Assistant: "Let me search for your existing SALES InfoCubes in Datasphere."
-Tool: search_repository(pattern: "SALES", object_type: "INFOCUBE")
+Full tool list with parameters: `../datasphere-explorer/references/mcp-tools.md`.

@@ -1216,7 +1216,7 @@ This skill leverages these Datasphere MCP tools:
 - **`search_catalog`** - Search catalog by name, description, or metadata; filter by type, domain, tag
 - **`get_asset_details`** - Retrieve full metadata for table, view, model, or measure (structure, lineage, ownership)
 - **`list_catalog_assets`** - List assets matching criteria (type, owner, status, tag); supports pagination
-- **`search_repository`** - Search source system definitions and imported objects
+- **`search_tables`** - Find tables and views by name or description
 - **`get_object_definition`** - Retrieve detailed definition of object (structure, calculations, lineage)
 - **`get_deployed_objects`** - List deployed models/measures and their status
 - **`analyze_column_distribution`** - Analyze column data types, cardinality, completeness, distributions
@@ -1348,3 +1348,13 @@ Before publishing a data product, use Catalog Steward to:
   1. **Glossary terms become anchor points** — well-curated business terms make NL search work better. Audit your glossary coverage of high-traffic concepts.
   2. **Object descriptions matter more, not less** — NL search uses asset descriptions and labels as semantic context. Empty/auto-generated descriptions hurt discoverability. Use this rollout as the moment to push curators to backfill descriptions for the top-N consumed assets.
 - **Recommend** keeping the NL search enabled by default but auditing miss-matches monthly: assets that users keep asking for but the NL search doesn't surface tell you exactly which descriptions/tags need work.
+
+## What's New (July 2026 — Unified Catalog: Views, Formations, BDC)
+
+The Catalog is now **one shared component** between SAP Datasphere and the SAP Business Data Cloud cockpit (KBA 3764043, component DS-CAT). What a steward sees — and can edit — depends on **where they access the catalog from**. Full detail in `references/catalog-views-and-formations.md`; the essentials:
+
+- **Three view types**: **Single** (standalone Datasphere, manual metadata extractions), **Central** (BDC cockpit — all formations, all sources), **Formation-based** (a Datasphere system inside a formation — that formation only, independent from other formations). Always establish which view the user is in before advising.
+- **Publishing semantics changed**: **tags** need no publishing and appear in every view; **terms and KPIs** are central-only until **published**; central-published terms/KPIs/tags are **read-only in formation views** (formation users can assign but not edit them); formation-local terms/KPIs/tags can be created and live only in that formation. Assets are published **per formation** for discoverability.
+- **Governance policy implication**: define where vocabulary is authored — enterprise-wide terms centrally (one protected definition everywhere), business-area terms in their formation. Watch for local duplicates of central terms during reviews.
+- **Extraction gotcha**: every Datasphere/SAC source needs an **authorized user** configured or **no metadata is extracted at all** — the top cause of "the catalog is empty". BW systems can't join formations; they connect only through a formation's Datasphere system.
+- **Roles**: Catalog Administrator + BD Viewer (BDC standard roles) cover connecting and managing sources on the Metadata Extractions page.

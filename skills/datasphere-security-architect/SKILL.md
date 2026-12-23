@@ -1532,72 +1532,36 @@ not EMEA or other divisions
 
 ## Part 7: MCP Tool References
 
-This skill integrates with these Claude MCP tools:
+- **`get_current_user()`**: the identity the server is signed in as. With client credentials this is the technical user, not the person asking
+- **`get_available_scopes()`**: OAuth scopes granted to that client
+- **`list_spaces()`** and **`get_space_info(space_id="FINANCE")`**: spaces the client can see, and their details
+- **`list_database_users(space_id="FINANCE")`**: database users of a space (needs the SAP Datasphere CLI)
 
-- **get_current_user**: Retrieve logged-in user's identity and attributes
-- **get_available_scopes**: List user's accessible spaces and permissions
-- **list_spaces**: Enumerate all spaces with access metadata
-- **get_space_info**: Retrieve space security configuration, members, roles
-- **search_repository**: Find security-relevant objects (DACs, audit policies)
+The tools cannot read Data Access Control definitions, audit policies or role assignments. Review those in the Data Builder, the space settings and the Security area.
 
-**Example Usage:**
-
-```
-Assistant: "Let me check what spaces you have access to and your current permission level."
-Tool: get_available_scopes()
-Result: Scopes = [FINANCE (Viewer), SALES (Editor), AUDIT (Viewer)]
-```
+Full tool list with parameters: `../datasphere-explorer/references/mcp-tools.md`.
 
 ---
 
 ## MCP Tool Integration Examples
 
-### Example 1: Review Current User Authorization
+### Example 1: What can this connection see?
 
-```
-User Request: "What security controls apply to me?"
+1. `get_current_user()` for the identity in use
+2. `get_available_scopes()` for the granted scopes
+3. `list_spaces()` for the visible spaces
 
-Assistant Actions:
-1. get_current_user()
-   → Returns: user_id=john.smith@contoso.com, roles=[SALES_ANALYST, VIEWER]
+Report the three results together, and say clearly that they describe the technical user. To check what a named person can see, use the role and scoped-role assignments in the Security area.
 
-2. get_available_scopes()
-   → Returns: spaces=[
-       { space: 'SALES', role: 'EDITOR', tables: ['T_SALES', 'T_CUSTOMER'] },
-       { space: 'FINANCE', role: 'VIEWER', tables: ['T_GL'] }
-     ]
+### Example 2: Which spaces have database users?
 
-3. search_repository(query='DAC', filter='assigned_to:john.smith')
-   → Returns: dacs=[
-       { dac_name: 'DAC_SALES_BY_REGION', filter_column: 'REGION', values: ['Americas', 'EMEA'] }
-     ]
-
-Response: "You have access to SALES (editor) and FINANCE (viewer).
-A data access control (DAC_SALES_BY_REGION) filters your SALES data to Americas and EMEA regions."
-```
-
-### Example 2: Audit Policy Impact Analysis
-
-```
-User Request: "Which tables have audit logging enabled?"
-
-Assistant Actions:
-1. search_repository(query='audit', filter='type:policy', status='active')
-   → Returns list of active audit policies
-
-2. For each policy, get_space_info() to see affected tables
-
-3. Compile table list with audit levels and retention
-
-Response: "These 12 tables have audit logging:
-- T_CUSTOMER_PII: Detailed READ logging, 3-year retention
-- T_FINANCIAL: Change-only logging, 10-year retention
-- T_SALES: Change-only logging, 1-year retention"
+1. `list_spaces()`
+2. `list_database_users(space_id=...)` for each space in scope
+3. Flag users that no owner recognises. Database users read through SQL, so check that Data Access Controls protect the views they can reach
 
 ## What's New (2026.05)
 
 - **Visibility of Data Access Controls Applied to Sources**: When editing a Graphical or SQL View, you can now see data access controls (DACs) applied to the view's sources in a new subsection "Applied via Sources" under the Data Access Controls panel. This provides transparency into inherited security — you can see not just the DACs applied directly to your view, but also those applied upstream to the views and tables your view consumes. Critical for auditing and debugging access control behavior in complex view hierarchies.
-```
 
 ---
 

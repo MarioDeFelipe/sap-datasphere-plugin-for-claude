@@ -64,7 +64,7 @@ Choose the fact table that contains your measurable events or transactions.
 
 **Query fact source schema:**
 ```
-Use MCP tool: get_table_schema(fact_view_name)
+Use MCP tool: get_table_schema(space_id="SALES", table_name="FACT_VIEW_NAME")
 Returns: column list, data types, key indicators
 ```
 

@@ -1,5 +1,7 @@
 # Replication Flows Reference
 
+> **Constraints & limitations:** for the authoritative list of feature constraints and workarounds (max 500 objects/flow, no structural changes, unsupported sources, filtering limits, ABAP connection-type guidance), see `replication-flow-constraints.md` (SAP Note 3297105 v28, 22.05.2026).
+
 ## Source Configuration
 
 ### S/4HANA CDS Views
@@ -32,9 +34,12 @@
 
 ### Local Table (File) - Object Store
 - Best for: Large volumes, warm/cold data
-- Format: Parquet (default), CSV
-- Storage: HANA Data Lake Files (HDLF)
+- **Underlying format: Delta table** = Apache **Parquet** data files + a transaction log (NOT Apache Iceberg). Iceberg is SAP's announced *future* foundation for Business Data Cloud (reinforced by SAP's Dremio acquisition, May 2026), but local table (file) is physically Delta/Parquet today.
+- Storage: SAP HANA Cloud, Data Lake Files (HDLF) object store
+- Always uses **Delta Capture**; data lands in an inbound buffer folder, then a **merge task** pushes it into the Delta table (data files are immutable). Monitor via the *Local Tables (File)* monitor.
+- Optimize with **Z-Order** columns + partitioning (low-cardinality partition columns only; Z-Order for high-cardinality filter predicates). Manage with merge/optimize tasks.
 - Performance: Slower than in-memory
+- **New in 2026.12 (Jun 3, 2026):** Replication Flows can now read from **object store sources** (Amazon S3, Azure Data Lake Gen2, Google Cloud Storage, SFTP, SAP HANA Data Lake Files, Microsoft OneLake) directly **into local table files**.
 
 ### External Targets (POI Required)
 

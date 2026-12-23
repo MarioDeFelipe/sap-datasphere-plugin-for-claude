@@ -1415,33 +1415,13 @@ Prevention:
 
 ## Using MCP Tools for Transport Management
 
-### search_repository
-Find transportable objects in your space:
-```
-search_repository(space="sales_analytics", object_type="view")
-```
-Returns: All views in space, enabling object selection for packaging
+The server connects to one tenant at a time, so run the source checks and the target checks with separate connections.
 
-### get_object_definition
-Retrieve complete object metadata for dependency analysis:
-```
-get_object_definition(object_id="vw_customer_lifetime_value")
-```
-Returns: Full definition including source references, enabling manual dependency verification
+- **List candidates for the package**: `get_space_assets(space_id="SALES_ANALYTICS")` for assets exposed for consumption. Flows, Task Chains and unexposed objects do not appear, so complete the list in the Transport app
+- **Check an object's structure**: `get_object_definition(space_id="SALES_ANALYTICS", object_id="CUSTOMER_VALUE_V")` for columns and keys. Let the Transport app determine dependencies
+- **Check the target before import**: `get_deployed_objects(space_id="SALES_ANALYTICS")` while connected to the target tenant
 
-### list_repository_objects
-List all objects in a space to validate package contents:
-```
-list_repository_objects(space="sales_analytics", include_metadata=true)
-```
-Returns: All objects with metadata, supporting package planning
-
-### get_deployed_objects
-Verify what's currently deployed in target tenant:
-```
-get_deployed_objects(tenant="datasphere-qa", space="sales_analytics")
-```
-Returns: Current objects in target, identifying conflicts before import
+Full tool list with parameters: `../datasphere-explorer/references/mcp-tools.md`.
 
 ## Transport Workflow Summary
 

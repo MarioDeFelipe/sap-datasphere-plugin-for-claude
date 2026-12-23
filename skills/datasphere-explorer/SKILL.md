@@ -3,7 +3,7 @@ name: datasphere-explorer
 description: >
   SAP Datasphere exploration and discovery assistant. Guides users through understanding their
   Datasphere landscape — browsing spaces, discovering data assets in the catalog, inspecting table
-  schemas, profiling data quality, tracing lineage, and building queries interactively.
+  schemas, profiling data quality, estimating the impact of a change, and building queries interactively.
   Use this skill whenever the user wants to explore, discover, understand, or get oriented in their
   SAP Datasphere environment. Also trigger when the user mentions "Datasphere", "spaces", "catalog",
   "data assets", "schema", "data profiling", "lineage", or asks questions like "what data do we have",
@@ -51,7 +51,7 @@ When the user picks a specific space:
 2. Group assets by type (views, tables, data flows, analytic models, etc.)
 3. Highlight key metrics: total assets, most recently modified, any that look like "golden" or
    curated datasets
-4. Call `search_repository` with the space filter for additional object details and lineage info
+4. Call `get_deployed_objects` for the space to see what is live
 
 Provide a navigable summary. Suggest next steps: "This space has 8 views and 15 tables. The views look
 like they're consumption-ready analytics layers. Want me to inspect the schema of any specific one?"
@@ -101,14 +101,14 @@ has a 23% null rate, which might be worth investigating."
 
 When the user wants to understand data flow:
 
-1. Call `search_repository` with object identifiers to find related objects
-2. Use `get_object_definition` to understand transformation logic
-3. Trace upstream (sources) and downstream (consumers) relationships
+1. Call `search_catalog` and `get_space_assets` to find objects with related names
+2. Use `get_object_definition` to compare columns and keys across them
+3. Infer likely upstream (sources) and downstream (consumers) relationships from shared columns and names, and say that they are inferred. The tools do not return lineage or transformation logic; confirm in the Impact and Lineage Analysis view
 4. Call `get_deployed_objects` to see what's actively deployed
 
-Present lineage as a story: "SALES_SUMMARY_V pulls from two sources: the SAP S/4HANA sales orders
-replicated through REPL_FLOW_S4 and the master data from the CUSTOMERS table. It's consumed by
-the EXECUTIVE_DASHBOARD analytic model."
+Present it as a short story and mark what is inferred: "SALES_SUMMARY_V shares its key columns with the
+replicated S/4HANA sales orders and the CUSTOMERS table, so it probably reads from both. Confirm this in the
+Impact and Lineage Analysis view."
 
 ### 7. Interactive Query Building ("Show me data where...")
 
@@ -160,11 +160,11 @@ For the full list of available tools with parameters and examples, read `referen
 | Workflow | Primary Tools |
 |----------|--------------|
 | Landscape Overview | `list_spaces`, `get_space_info` |
-| Space Deep Dive | `get_space_assets`, `search_repository`, `list_repository_objects` |
+| Space Deep Dive | `get_space_assets`, `get_deployed_objects`, `list_relational_entities` |
 | Catalog Search | `search_catalog`, `list_catalog_assets`, `get_asset_details`, `get_asset_by_compound_key` |
 | Schema Inspection | `get_table_schema`, `get_relational_entity_metadata`, `get_analytical_metadata` |
 | Data Profiling | `analyze_column_distribution`, `smart_query`, `execute_query` |
-| Lineage & Impact | `search_repository`, `get_object_definition`, `get_deployed_objects` |
+| Impact (inferred) | `find_assets_by_column`, `get_object_definition`, `get_deployed_objects` |
 | Query Building | `smart_query`, `execute_query`, `query_relational_entity`, `query_analytical_data` |
 | Marketplace | `browse_marketplace` |
 | Foundation | `test_connection`, `get_current_user`, `get_tenant_info`, `get_available_scopes` |
@@ -189,3 +189,8 @@ a business analyst, a data scientist, or a manager trying to understand what dat
 
 - **OData `$metadata` now exposes variables and filter definitions** for relational assets. Request `GET https://<tenant>/api/v1/datasphere/consumption/relational/<space>/<asset>/$metadata` and you can now read the asset's input parameters/variables (name, type, default, multi-value flag) and filter capability annotations directly — no more guessing or scraping the UI. When exploring an asset for a downstream client, prefer this over column-only inspection so you can show the user every dimension they're allowed to filter on. Keep in mind the older path `/api/v1/dwc/consumption/...` is **deprecated** — use `/api/v1/datasphere/consumption/...` everywhere.
 - **Natural Language Search in the Catalog**: users can now ask the catalog questions like "show me KPIs about gross margin in EMEA" instead of building filter combinations. When helping a user discover assets, suggest NL phrasing first and fall back to structured `search_catalog` filters only when the NL search misses (e.g., very technical IDs or wildcard patterns).
+
+## What's New (July 2026 — Unified Catalog Views)
+
+- **Search scope now depends on the access point** (KBA 3764043): the catalog is shared between Datasphere and the BDC cockpit. From the BDC cockpit you search the **central view** (all formations + all sources); from a Datasphere system in a formation you search only **that formation's** systems (other formations are invisible); a standalone Datasphere searches its manually connected systems. When a user reports "I can't find asset X", first establish where they're looking from — the asset may live in another formation or only in the central view (e.g., an unpublished term/KPI).
+- **Empty-catalog triage**: if a connected Datasphere/SAC source shows no assets, the authorized user for metadata extraction is probably missing — without it, nothing is extracted. Check the Metadata Extractions page before deeper debugging.

@@ -451,6 +451,7 @@ Data Flows and Transformation Flows are **batch only**.
 
 See reference files for detailed procedures:
 - `references/replication-flows.md` - Detailed replication configuration
+- `references/replication-flow-constraints.md` - Known constraints & workarounds (SAP Note 3297105 v28)
 - `references/transformation-flows.md` - Delta staging patterns
 - `references/task-chains.md` - Orchestration patterns
 

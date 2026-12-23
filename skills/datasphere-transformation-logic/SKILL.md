@@ -553,19 +553,21 @@ GROUP BY operation
 ';
 ```
 
-### Using smart_query for Intelligent Analysis
+### Looking for anomalies
 
-Let the system identify anomalies and patterns:
+`smart_query` takes SQL, not a question in plain English. Write the check as a query, then interpret the result:
 
 ```
 smart_query(
-    dataset="transformed_customers",
-    question="Are there any unexpected patterns or anomalies in the revenue by segment?"
+    space_id="SALES",
+    query="SELECT SEGMENT, COUNT(*) AS ROW_COUNT, SUM(REVENUE) AS REVENUE FROM TRANSFORMED_CUSTOMERS GROUP BY SEGMENT"
 )
 
-smart_query(
-    dataset="delta_loads",
-    question="Is the distribution of inserted vs updated records normal for this load?"
+analyze_column_distribution(
+    space_id="SALES",
+    asset_name="TRANSFORMED_CUSTOMERS",
+    column_name="REVENUE",
+    include_outliers=True
 )
 ```
 
@@ -652,48 +654,14 @@ def process_large_file_chunked(input_df, chunk_size=10000):
 
 ## MCP Tool References
 
-### execute_query
-Run and test SQL queries in your transformations. Use for validation and testing logic before deploying.
+- **Look at source rows**: `execute_query(space_id="SALES", sql_query="SELECT * FROM SOURCE_TABLE WHERE LOAD_DATE = CURRENT_DATE", limit=100)`. Read-only: SELECT statements only
+- **Let the server pick the route**: `smart_query(space_id="SALES", query="SELECT REGION, SUM(REVENUE) FROM SALES_V GROUP BY REGION")`. It takes SQL, not a plain-English question
+- **Check source and target columns**: `get_table_schema(space_id="SALES", table_name="SOURCE_CUSTOMER")`
+- **Check a column for outliers and nulls**: `analyze_column_distribution(space_id="SALES", asset_name="CUSTOMER_REVENUE", column_name="ANNUAL_REVENUE")`
 
-```
-execute_query(
-    query="SELECT * FROM source_table WHERE load_date = CURRENT_DATE LIMIT 100"
-)
-```
+The tools do not return the logic inside a Transformation Flow or Data Flow. Ask the user to paste the SQLScript or Python, or open it in the Data Builder.
 
-### smart_query
-Ask intelligent questions about your data to identify patterns, anomalies, and quality issues.
-
-```
-smart_query(
-    dataset="transformed_data",
-    question="What are the top 5 anomalies in this dataset?"
-)
-```
-
-### get_table_schema
-Understand the structure of source and target tables before writing transformations.
-
-```
-get_table_schema(table_name="SOURCE_CUSTOMER")
-```
-
-### get_object_definition
-View the complete definition of a Transformation Flow or Data Flow object.
-
-```
-get_object_definition(object_id="TF_CUSTOMER_TRANSFORM")
-```
-
-### analyze_column_distribution
-Analyze data distribution to identify outliers and inform transformation logic.
-
-```
-analyze_column_distribution(
-    table_name="CUSTOMER_REVENUE",
-    column_name="ANNUAL_REVENUE"
-)
-```
+Full tool list with parameters: `../datasphere-explorer/references/mcp-tools.md`.
 
 ## Next Steps
 

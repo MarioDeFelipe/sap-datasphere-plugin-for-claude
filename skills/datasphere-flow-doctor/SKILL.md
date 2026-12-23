@@ -336,10 +336,10 @@ ERROR: Source table structure changed - table refresh required
 
 ```
 1. Get source schema:
-   use MCP: get_table_schema(table_name="C_CUSTOMER", source="S/4HANA")
+   open C_CUSTOMER in the source system (the MCP tools do not see it)
 
 2. Get target schema:
-   use MCP: get_table_schema(table_name="CUSTOMER_MASTER", source="DATASPHERE")
+   use MCP: get_table_schema(space_id="SALES", table_name="CUSTOMER_MASTER")
 
 3. Compare field-by-field:
    Source: AMOUNT (DECIMAL 15,2), String length: 17
@@ -411,12 +411,10 @@ WARN: Only 2 days of changes retained (retention < extraction frequency)
 
 ```
 Check Delta Queue Status:
-use MCP: test_connection(
-    source="S/4HANA_PROD",
-    check_delta_queue=True
-)
+In the source system, open transaction ODQMON and note
+the queue size, the oldest entry and the retention period.
 
-Expected output:
+What healthy values can look like:
 {
     "queue_size_gb": 1.2,
     "max_size_gb": 4.0,
@@ -483,7 +481,7 @@ ERROR: Python operator crashed - memory allocation failed
 
 ```
 1. Check input row count:
-   use MCP: execute_query("SELECT COUNT(*) FROM source_table")
+   use MCP: execute_query(space_id="SALES", sql_query="SELECT COUNT(*) FROM SOURCE_TABLE")
    Example result: 50,000,000 rows (50M)
 
 2. Estimate memory needed:
@@ -812,11 +810,11 @@ ERROR: Overlapping deltas - duplicate records loaded
 
 ```
 1. Check watermark field exists:
-   use MCP: get_table_schema(table="C_CUSTOMER")
+   use MCP: get_table_schema(space_id="SALES", table_name="C_CUSTOMER")
    Verify: LAST_CHANGED_AT field exists and is TIMESTAMP
 
 2. Check watermark value:
-   use MCP: execute_query("
+   use MCP: execute_query(space_id="SALES", sql_query="
        SELECT MAX(LAST_CHANGED_AT) FROM C_CUSTOMER
    ")
    Result: 2024-01-15 23:59:59
@@ -824,7 +822,7 @@ ERROR: Overlapping deltas - duplicate records loaded
    Issue: Watermark > max value means no data to extract!
 
 3. Check for duplicates:
-   use MCP: execute_query("
+   use MCP: execute_query(space_id="SALES", sql_query="
        SELECT CHANGENUMBER, COUNT(*) as cnt
        FROM delta_load_batch
        GROUP BY CHANGENUMBER
@@ -1248,43 +1246,14 @@ Prevent same issue recurring
 
 ## MCP Tool References
 
-### get_task_status
-Check current and historical status of flows and tasks:
+- **Find the failed run**: `get_task_history(space_id="SALES", object_id="TC_CUSTOMER_DAILY")`. You need the technical name of the Task Chain or object; ask for it rather than guessing
+- **Read the error**: `get_task_log(space_id="SALES", log_id=...)` with the log ID from the history
+- **Check the target structure**: `get_table_schema(space_id="SALES", table_name="TARGET_CUSTOMER")`
+- **Check the loaded data**: `execute_query(space_id="SALES", sql_query="SELECT COUNT(*) FROM TARGET_CUSTOMER WHERE LOAD_DATE = CURRENT_DATE")`
 
-```
-get_task_status(
-    task_name="REP_CUSTOMER_DAILY",
-    include_history=True,
-    last_runs=10
-)
-```
+The tools do not return flow definitions or search for flows by status. Open the flow in the Data Builder, or the run in the Data Integration Monitor, for that.
 
-### search_repository
-Find flows and dependencies:
-
-```
-search_repository(
-    object_type="REPLICATION_FLOW",
-    name_contains="CUSTOMER",
-    status="FAILED"
-)
-```
-
-### get_object_definition
-View complete flow configuration:
-
-```
-get_object_definition(object_id="REP_CUSTOMER_DAILY")
-```
-
-### execute_query
-Run test queries to validate data and diagnose issues:
-
-```
-execute_query(
-    query="SELECT COUNT(*) FROM TARGET_CUSTOMER WHERE LOAD_DATE = CURRENT_DATE"
-)
-```
+Full tool list with parameters: `../datasphere-explorer/references/mcp-tools.md`.
 
 ## Reference Materials
 

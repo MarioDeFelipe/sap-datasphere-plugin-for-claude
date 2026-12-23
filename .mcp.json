@@ -1,14 +1,15 @@
 {
   "mcpServers": {
     "sap-datasphere": {
-      "command": "npx",
-      "args": ["-y", "@mariodefe/sap-datasphere-mcp"],
+      "command": "uvx",
+      "args": [
+        "sap-datasphere-mcp==2.0.3"
+      ],
       "env": {
-        "DATASPHERE_BASE_URL": "~~https://your-tenant.region.hcs.cloud.sap",
-        "DATASPHERE_CLIENT_ID": "~~your-oauth-client-id",
-        "DATASPHERE_CLIENT_SECRET": "~~your-oauth-client-secret",
-        "DATASPHERE_TOKEN_URL": "~~https://your-tenant.authentication.region.hana.ondemand.com/oauth/token",
-        "DATASPHERE_AUTH_URL": "~~https://your-tenant.authentication.region.hana.ondemand.com",
+        "DATASPHERE_BASE_URL": "${user_config.base_url}",
+        "DATASPHERE_TOKEN_URL": "${user_config.token_url}",
+        "DATASPHERE_CLIENT_ID": "${user_config.client_id}",
+        "DATASPHERE_CLIENT_SECRET": "${user_config.client_secret}",
         "USE_MOCK_DATA": "false"
       }
     }

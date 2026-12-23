@@ -538,33 +538,12 @@ ORDER BY frequency DESC
 
 ## Using MCP Tools for Performance Analysis
 
-### execute_query
-Use to run diagnostic queries and capture explain plans:
-```
-execute_query(query="EXPLAIN SELECT ...", explain_type="full")
-```
-Returns execution plan with estimated and actual metrics.
+- **Check skew and cardinality**: `analyze_column_distribution(space_id="SALES", asset_name="ORDERS", column_name="PRODUCT_ID")`. `sample_size` caps the distinct count, so do not read a sample as true uniqueness
+- **Check column types**: `get_table_schema(space_id="SALES", table_name="ORDERS")`. It does not return indexes or partitions; see those in the Data Builder
+- **Compare run times**: `get_task_history(space_id="SALES", object_id="DAILY_LOAD")` for past durations, and `get_task_log(space_id="SALES", log_id=...)` for one run
+- **Time a query**: `execute_query(space_id="SALES", sql_query="SELECT ... ", limit=100)`. Only SELECT is accepted, so get explain plans from View Analyzer or the SQL console, not from this tool
 
-### analyze_column_distribution
-Understand data distribution for optimal indexing:
-```
-analyze_column_distribution(table="sales", column="product_id")
-```
-Returns histogram of values, identifying skew and cardinality.
-
-### get_table_schema
-Review table structure, indexes, and partitioning:
-```
-get_table_schema(table="orders")
-```
-Returns columns, data types, indexes, constraints, and statistics.
-
-### get_task_status
-Monitor task execution metrics:
-```
-get_task_status(task_id="replication_flow_01")
-```
-Returns execution time, rows processed, memory used, and state.
+Full tool list with parameters: `../datasphere-explorer/references/mcp-tools.md`.
 
 ## Performance Optimization Workflow
 

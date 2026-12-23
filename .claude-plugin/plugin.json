@@ -1,11 +1,59 @@
 {
   "name": "datasphere",
-  "version": "0.5.0",
-  "description": "The most comprehensive SAP Datasphere plugin for Claude. 18 specialized skills covering exploration, data modeling, integration, BW Bridge migration, security architecture, CLI automation, business content activation, catalog governance, performance optimization, and troubleshooting — all through natural language. Powered by 45 MCP tools with enterprise-grade security.",
+  "displayName": "SAP Datasphere Plugin for Claude",
+  "version": "0.7.0",
+  "description": "Work with SAP Datasphere from Claude: 18 skills for modeling, data flows, BW Bridge migration, security, catalog governance and troubleshooting, plus a local MCP server with 39 tools to explore spaces, read metadata and run read-only queries on your own tenant. Independent project, not affiliated with SAP.",
   "author": {
-    "name": "Datasphere Automations"
+    "name": "Mario De Felipe",
+    "url": "https://github.com/MarioDeFelipe"
   },
-  "homepage": "https://github.com/MarioDeFelipe/sap-datasphere-plugin-for-claude-cowork",
-  "repository": "https://github.com/MarioDeFelipe/sap-datasphere-plugin-for-claude-cowork",
-  "license": "MIT"
+  "homepage": "https://github.com/MarioDeFelipe/sap-datasphere-plugin-for-claude",
+  "repository": "https://github.com/MarioDeFelipe/sap-datasphere-plugin-for-claude",
+  "documentationUrl": "https://github.com/MarioDeFelipe/sap-datasphere-plugin-for-claude#readme",
+  "supportUrl": "https://github.com/MarioDeFelipe/sap-datasphere-plugin-for-claude/issues",
+  "privacyPolicyUrl": "https://github.com/MarioDeFelipe/sap-datasphere-plugin-for-claude/blob/main/PRIVACY.md",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "keywords": [
+    "sap",
+    "datasphere",
+    "data-warehouse",
+    "mcp",
+    "analytics"
+  ],
+  "network": {
+    "hosts": [
+      "*.hcs.cloud.sap",
+      "*.hana.ondemand.com",
+      "pypi.org",
+      "files.pythonhosted.org"
+    ]
+  },
+  "userConfig": {
+    "base_url": {
+      "type": "string",
+      "title": "Datasphere tenant URL",
+      "description": "For example https://mytenant.eu20.hcs.cloud.sap",
+      "required": true
+    },
+    "token_url": {
+      "type": "string",
+      "title": "OAuth token URL",
+      "description": "Shown when you create the OAuth client, for example https://mytenant.authentication.eu20.hana.ondemand.com/oauth/token",
+      "required": true
+    },
+    "client_id": {
+      "type": "string",
+      "title": "OAuth client ID",
+      "description": "From System > Administration > App Integration in Datasphere",
+      "required": true
+    },
+    "client_secret": {
+      "type": "string",
+      "title": "OAuth client secret",
+      "description": "Shown once when you create the OAuth client",
+      "required": true,
+      "sensitive": true
+    }
+  }
 }

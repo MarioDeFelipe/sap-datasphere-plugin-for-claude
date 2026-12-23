@@ -1,0 +1,14 @@
+{
+  "name": "mario-defelipe",
+  "description": "SAP Datasphere plugin for Claude, by Mario De Felipe",
+  "owner": {
+    "name": "Mario De Felipe"
+  },
+  "plugins": [
+    {
+      "name": "datasphere",
+      "source": "./",
+      "description": "Skills, commands and a local MCP server for SAP Datasphere"
+    }
+  ]
+}

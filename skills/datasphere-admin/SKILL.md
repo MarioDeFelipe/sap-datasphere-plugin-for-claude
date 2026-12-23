@@ -257,22 +257,12 @@ When the SAP Datasphere MCP Server is connected (via Claude Desktop), the follow
 |------|-------------|
 | `list_database_users` | List database users in a space |
 | `create_database_user` | Create new database user |
-| `get_database_user_details` | Get user configuration |
+| `reset_database_user_password` | Issue a new password for a database user |
 | `update_database_user` | Modify user settings |
 | `delete_database_user` | Remove database user |
 
 ### MCP Server Setup
-To use MCP tools, configure Claude Desktop (`~/Library/Application Support/Claude/claude_desktop_config.json`):
-```json
-{
-  "mcpServers": {
-    "sap-datasphere": {
-      "command": "/path/to/start_sap_datasphere_mcp.sh",
-      "args": []
-    }
-  }
-}
-```
+The plugin starts the MCP server itself. In Claude Code, enter your tenant URL, OAuth token URL, client ID and client secret when the plugin asks for them. See the plugin README for how to create the OAuth client.
 
 ## Resources
 
@@ -295,3 +285,10 @@ See reference files for detailed procedures:
   - You're handing operations from a build team to a run team after go-live.
   Help link: "Modify the Owner of a Schedule" (`4b660c0395454bd0923f732eef4ee4b2.html`).
 - **OData consumption URL reminder**: the legacy prefix `/api/v1/dwc/consumption/` is **deprecated** and will be discontinued in a future release. Audit any homegrown integrations (curl scripts, Postman collections, third-party connectors) and migrate to `/api/v1/datasphere/consumption/...`. The path otherwise is identical.
+
+## What's New (July 2026 — Unified Catalog administration)
+
+- **New BDC standard roles for catalog operations** (KBA 3764043): **Catalog Administrator** + **BD Viewer** together grant what's needed to connect and manage source systems on the Metadata Extractions page.
+- **Authorized user for metadata extraction**: each Datasphere/SAC source connected to the catalog needs a dedicated authorized user (viewer privileges in all or a subset of spaces; use the predefined scoped role). No authorized user = no extraction. Use a service account, not a personal one, to survive offboarding.
+- **Connection facts**: Datasphere system identifier comes from System → About → Tenant (auto-filled for the local system); a standalone-connected SAC tenant must share the same SAML IdP / SAP Cloud Identity as Datasphere; BW systems can't join formations and connect only via a formation's Datasphere system.
+- **Support component**: file catalog incidents under **DS-CAT** (Unified Cataloguing solution); data product tenant-mapping issues under **BDC-TMAP-DSP**.

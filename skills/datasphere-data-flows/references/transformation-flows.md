@@ -15,6 +15,8 @@
 [Consumption Layer]
 ```
 
+> **Format note:** "Delta Table" here means SAP Datasphere's Delta format (Apache Parquet data files + transaction log on HANA Data Lake Files), **not Apache Iceberg**. Iceberg is BDC's announced future foundation, not the current local-table format.
+
 ### Delta Operations
 | Operation | Symbol | Behavior |
 |-----------|--------|----------|
@@ -33,6 +35,10 @@
 - Must be a Local Table
 - Must have **Delta Capture** enabled
 - Schema compatible with source + transformations
+
+## Delta Sharing Sources (New in 2026.12)
+
+**Direct Delta Sharing Client Integration** (Jun 3, 2026): Transformation Flows can read **delta share tables** from **BDC Foundation Services** or **Databricks** directly through the native Delta Sharing client — no intermediate copy into a file space. This improves performance and reduces storage overhead when consuming external Delta-shared data.
 
 ## SQL Transformations
 

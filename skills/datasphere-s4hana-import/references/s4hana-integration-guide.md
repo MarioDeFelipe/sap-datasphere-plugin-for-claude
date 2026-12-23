@@ -241,10 +241,8 @@ Delta Request:
 ### Installation Steps
 
 ```bash
-# 1. Download Cloud Connector
-cd /opt/sap
-wget https://tools.hana.ondemand.com/additional/sapcc-latest.tar.gz
-tar -xzf sapcc-latest.tar.gz
+# 1. Download Cloud Connector from https://tools.hana.ondemand.com/#cloud
+#    (accept the license there), then unpack it in /opt/sap
 
 # 2. Set environment
 export JAVA_HOME=/usr/lib/jvm/java-11-openjdk

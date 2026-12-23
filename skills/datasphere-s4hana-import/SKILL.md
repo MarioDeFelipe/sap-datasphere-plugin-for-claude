@@ -189,39 +189,11 @@ Search Text: "customer" OR "sales" OR "invoice"
 
 ### Verify Extraction Capability
 
-Use the `search_catalog` MCP tool:
+Check this in the source system; the MCP tools do not see S/4HANA or BW/4HANA objects. For each CDS view, confirm in ABAP Development Tools or the View Browser app that:
 
-```
-search_catalog(
-    source="S/4HANA_PROD",
-    object_type="CDS_VIEW",
-    search_term="C_CUSTOMER",
-    extraction_enabled=True
-)
-```
-
-Expected output includes extraction metadata:
-```json
-{
-    "object_name": "C_CUSTOMER",
-    "extraction_enabled": true,
-    "extraction_types": ["ODP", "DATABASE"],
-    "delta_capable": true,
-    "fields": [
-        {
-            "name": "CUSTOMER_ID",
-            "type": "STRING",
-            "key": true,
-            "changeable": false
-        },
-        {
-            "name": "CUSTOMER_NAME",
-            "type": "STRING",
-            "changeable": true
-        }
-    ]
-}
-```
+- the view has `@Analytics.dataExtraction.enabled: true`
+- delta is available, through `@Analytics.dataExtraction.delta.changeDataCapture` or a timestamp element
+- the key fields are the ones you expect
 
 ## Understanding CDS View Annotations
 
@@ -686,8 +658,7 @@ Monitor: Memory, CPU, Network
 
 **Check Delta Queue Status:**
 ```
-Use MCP tool: test_connection(source="S/4HANA_PROD")
-Verify:
+In the source system, open transaction ODQMON and verify:
   - Delta queue not overflowing
   - Change documents available
   - No extraction errors
@@ -707,51 +678,15 @@ Monitor:
 
 ## MCP Tool References
 
-### search_catalog
-Find available objects in S/4HANA or BW/4HANA systems:
+These tools see what is already in Datasphere. They do not browse the S/4HANA or BW/4HANA source, so find CDS views and extractors in the source system or in the Datasphere import dialog.
 
-```
-search_catalog(
-    source="S/4HANA_PROD",
-    object_type="CDS_VIEW",
-    search_term="customer",
-    extraction_enabled=True,
-    module="SALES"
-)
-```
+- **Find an imported object**: `search_tables(search_term="customer", space_id="FINANCE")`, or `search_catalog(query="customer")` across spaces
+- **List what a space already holds**: `get_space_assets(space_id="FINANCE")`
+- **Check the columns that arrived**: `get_table_schema(space_id="FINANCE", table_name="CUSTOMER")`
+- **Check the last load**: `get_task_history(space_id="FINANCE", object_id="LOAD_CUSTOMER")`, then `get_task_log(space_id="FINANCE", log_id=...)` for a failed run
+- **Check the connection to Datasphere itself**: `test_connection()`. It does not test the source connection, ODP or delta queues; validate those in the Connections app and in transaction ODQMON
 
-### get_space_assets
-View existing objects imported into Datasphere spaces:
-
-```
-get_space_assets(
-    space_name="FINANCE",
-    asset_type="TABLE",
-    source="S/4HANA_PROD"
-)
-```
-
-### search_repository
-Search Datasphere repository for specific objects:
-
-```
-search_repository(
-    object_type="REPLICATION_FLOW",
-    name_contains="CUSTOMER",
-    source_system="S/4HANA"
-)
-```
-
-### test_connection
-Verify connectivity to SAP systems and ODP availability:
-
-```
-test_connection(
-    connection_name="SAP_S4H_PROD",
-    verify_odp=True,
-    check_delta_queue=True
-)
-```
+Full tool list with parameters: `../datasphere-explorer/references/mcp-tools.md`.
 
 ## Reference Materials
 
